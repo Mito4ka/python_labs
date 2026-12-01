@@ -27,7 +27,7 @@ def linear_search(nums, x):
 Сложность: О(log n) (на каждом шаге цикла область поиска уменьшается примерно вдвое).
 
 ``` python
-def   binary_search(sorted_nums, x) : #мы не идём по всем элементам подряд, а «прыгаем» по серединам отрезков
+def   binary_search(sorted_nums, x) : 
     """Индекс любого вхождения x в отсортированном списке или -1.
     
     На неотсортированном списке результат не определён.
@@ -259,26 +259,86 @@ if __name__ == "__main__":
 Необходимые импорты:
 
 ``` python
+import timeit
+import random
+from src.lab04.io_txt_csv import write_csv
+from src.lab07.sorting import bubble_sort, insertion_sort, selection_sort
+from src.lab07.search import linear_search, binary_search, two_sum_brute, two_sum_fast
+
 ``` 
 # bench_sorts
 Замеряет время sorted() и трёх написанных сортировок на списках размером 1_000, 10_000 и 100_000 элементов и возвращает результаты списком кортежей. Для 100_000 написанные сортировки не запускает (слишком долго) — пишет ">60".
 
 ``` python
+def bench_sorts():
+    random.seed(42)
+    rows = []
+    for n in (1_000, 10_000, 100_000):
+        data = [random.randint(-10**6, 10**6) for _ in range(n)]
+        t = timeit.timeit(lambda: sorted(data), number=1)
+        rows.append(("sort", n, "sorted", f"{t:.6f}"))
+
+        for func in (bubble_sort, insertion_sort, selection_sort):
+            name = func.__name__
+            if n <= 10_000:
+                t = timeit.timeit(lambda: func(data), number = 1)
+                rows.append(("sort", n, name, f"{t:.6f}"))
+            else:
+                rows.append(("sort", n, name, ">60"))
+    return rows
 ``` 
 # bench_search
 Замеряет время функций на 10 000 запросах. Возвращает список кортежей.
 
 ``` python
+def bench_search():
+    random.seed(42)
+    rows = []
+    data = [random.randint(-10**6, 10**6) for _ in range(100_000)]
+    targets = [random.choice(data) for _ in range(10000)]
+        
+    t_lin = timeit.timeit(lambda: [linear_search(data, x) for x in targets], number=1)
+    rows.append(("search", 100_000, "linear_search", f"{t_lin:.6f}"))
+        
+    sorted_data = sorted(data)
+    t_bin = timeit.timeit(lambda: [binary_search(sorted_data, x) for x in targets], number=1)
+    rows.append(("search", 100_000, "binary_search", f"{t_bin:.6f}"))
+    return rows
 ```
 # bench_2sum
 Замеряет время функций на 1_000 и 10_000 запросах. Функции получают одни и те же данные. Возвращает список кортежей.
 
 ``` python
+def bench_2sum():
+    random.seed(42)
+    rows = []
+    
+    for n in (1_000, 10_000):
+        data = [random.randint(-10**6, 10**6) for _ in range(n)]
+        a, b = random.sample(data, 2)
+        target = a + b
+
+        t_2sb = timeit.timeit(lambda: two_sum_brute(data, target), number=1)
+        rows.append(("two_sum", n, "two_sum_brute", f"{t_2sb:.6f}"))
+
+        t_2sf = timeit.timeit(lambda: two_sum_fast(data, target), number=1)
+        rows.append(("two_sum", n, "two_sum_fast", f"{t_2sf:.6f}"))
+    
+    return rows
 ```
-# main
+Запуск проверок
 Собирает результаты всех трёх бенчмарков, сохраняет их в CSV и печатает выровненную таблицу в консоль.
 
 ``` python
+if __name__ == "__main__":
+    rows = bench_sorts() + bench_search() + bench_2sum()
+
+    print(f"{'task':<10} | {'n':>8} | {'impl':<18} | {'seconds':>10}")
+    print("-" * 55)
+    for task, n, impl, sec in rows:
+        print(f"{task:<10} | {n:>8} | {impl:<18} | {sec:>10}")
+
+    write_csv(rows, "data/lab07/bench.csv", header=("task", "n", "impl", "seconds"))
 ```
 
 
@@ -293,5 +353,6 @@ if __name__ == "__main__":
 ![](../../images/lab07/f3.png)
 
 Выводы
-При росте объёма данных в 10 раз (с 1 000 до 10 000 элементов) время работы пузырьковой сортировки увеличилось в 114 раз (с 0.070 с до 8.030 с), что подтверждает её квадратичную сложность \(O(n^2)\). Встроенная функция sorted при том же увеличении данных замедлилась всего в 13.5 раз (с 0.000116 с до 0.001569 с), так как её сложность \(O(n \log n)\) растёт намного медленнее.
-На неотсортированных списках бинарный поиск бесполезен, поскольку на каждом шаге отбрасывает не те половины массива и возвращает неверный результат. Предварительная сортировка за \(O(n \log n)\) невыгодна для одного поиска (быстрее пройтись линейным за \(O(n)\)), но полностью окупается на серии запросов: на 10 000 запросов по списку из 100 000 элементов бинарный поиск отработал за 0.033 с против 17.901 с у линейного. С помощью check.py (500 случайных проверок) удалось вовремя выявить и исправить ошибки с отступами и перепутанными переменными при замерах, после чего все функции прошли тесты без расхождений.
+* При росте объёма данных в 10 раз (с 1 000 до 10 000 элементов) время работы пузырькa увеличилось в 114 раз (с 0.070 с до 8.030 с), что подтверждает её квадратичную сложность O(n^2). a sorted - всего в 13.5 раз (с 0.000116 с до 0.001569 с), так как её сложность O(n log n) растёт  медленнее.
+* На неотсортированных списках бинарный поиск бесполезен(тк отбрасывает не те половины массива и возвращает неверный результат), поэтому перед поиском массив нужно сортировать
+* С помощью check.py  удалось выявить и исправить ошибки/опечатки в собственном коде, после чего все функции прошли тесты без расхождений.
