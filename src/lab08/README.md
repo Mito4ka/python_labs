@@ -237,8 +237,8 @@ def students_from_json(path: str | Path) -> list[dict]:
 ``` 
 Вывод в терменале:
 
-![](../../images/lab08/a1.png)
+![](../../images/lab08/а1.png)
 
 Результат в students_output.json:
 
-![](../../images/lab08/a2.png)
+![](../../images/lab08/а2.png)
