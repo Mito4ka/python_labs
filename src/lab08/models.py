@@ -74,12 +74,12 @@ def student_to_dict(rec: dict) -> dict:
     }
 
 
-def student_from_dict(d: dict) -> str:
+def student_from_dict(d: dict) -> dict:
     if not isinstance(d, dict):
         raise ValueError("Ожидался словарь для десериализации")
 
-    if not set(STUDENT_FIELDS).issubset(d.keys()):
-        raise ValueError("В словаре не хватает обязательных ключей")
+    if set(d.keys()) != set(STUDENT_FIELDS):
+        raise ValueError("В словаре неверный набор ключей")
 
     return make_student(d["fio"], d["birthdate"], d["group"], d["gpa"])
 

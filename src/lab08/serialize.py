@@ -16,7 +16,7 @@ def students_to_json(students: list[dict], path: str | Path) -> None:
         json.dump(data, f, ensure_ascii=False, indent=2)
 
 def students_from_json(path: str | Path) -> list[dict]:
-    """Чтение и валидация списка студентов из .json файла (политика strict)."""
+    """Чтение и валидация списка студентов из .json файла (политика skip)."""
     final_path = Path(path)
     if final_path.suffix != ".json":
         raise ValueError('Входной файл должен быть в формате ".json"')
@@ -28,11 +28,16 @@ def students_from_json(path: str | Path) -> list[dict]:
         raise ValueError("Корневой элемент JSON должен быть списком (массивом)")
 
     result = []
-    for i, item in enumerate(raw_data):
+    errors = []
+    for i, item in enumerate(raw_data, start=1):
         try:
             result.append(student_from_dict(item))
         except ValueError as e:
-            raise ValueError(f"Ошибка в записи #{i}: {e}") from e
+            errors.append(f"  №{i}: {e}")
+
+    if errors:
+        print(f"Пропущено записей: {len(errors)} из {len(raw_data)}")
+        print("\n".join(errors))
 
     return result
 
@@ -47,7 +52,9 @@ if __name__ == "__main__":
     print("Сохранено в data/lab08/students_output.json\n")
 
     print("=== 2. Обработка data/lab08/students_bad.json ===")
-    try:
-        students_from_json("data/lab08/students_bad.json")
-    except ValueError as err:
-        print("Перехвачена ошибка валидации:", err)
+    valid_students = students_from_json("data/lab08/students_bad.json")
+    print("Студенты с верными данными:")
+    for s in valid_students:
+        print(" ", format_student(s))
+
+

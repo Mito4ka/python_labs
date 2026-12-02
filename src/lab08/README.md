@@ -1,6 +1,6 @@
 # Модель данных без классов: запись Student как словарь, валидация и сериализация
 # Были реализованы два модуля с функциями, первый - для обработки и валидации записей, второй - для сериализации записей.
-# 1ый модуль "models" (обработка и валидация):
+# Задание A: Реализовать модель Student (models.py)(обработка и валидация):
 ``` python
 from datetime import date
 
@@ -111,8 +111,14 @@ student_to_dict - создание копии записи
 student_from_dict - десериалиазация из словаря
 format_student - красивый вывод записи
 
-# 2ой модуль "serialize" (сериализация):
-
+# Задание B: Реализовать модуль serialize.py
+tudents_from_json
+проверяет, что json файл существует
+открывает, сохраняет данные в data, проверяет, что данные есть, являются списком словарей
+отдельно проверяет данные каждого студента:
+если словарь битый, записывает в skipped номер студента (начиная с 1) и пояснение ошибки
+если данные верны, выводит в терминал данные (формат функции format_student)
+в терминал выводится сколько было пропущено и почему
 ``` python
 
 def students_to_json(students: list[dict], path: str | Path) -> None:
@@ -138,15 +144,101 @@ def students_from_json(path: str | Path) -> list[dict]:
     if not isinstance(raw_data, list):
         raise ValueError("Корневой элемент JSON должен быть списком (массивом)")
 
+def students_from_json(path: str | Path) -> list[dict]:
+    """Чтение и валидация списка студентов из .json файла (политика skip)."""
+    final_path = Path(path)
+    if final_path.suffix != ".json":
+        raise ValueError('Входной файл должен быть в формате ".json"')
+
+    with open(final_path, "r", encoding="utf-8") as f:
+        raw_data = json.load(f)
+
+    if not isinstance(raw_data, list):
+        raise ValueError("Корневой элемент JSON должен быть списком (массивом)")
+
     result = []
-    for i, item in enumerate(raw_data):
+    errors = []
+    for i, item in enumerate(raw_data, start=1):
         try:
             result.append(student_from_dict(item))
         except ValueError as e:
-            raise ValueError(f"Ошибка в записи #{i}: {e}") from e
+            errors.append(f"  №{i}: {e}")
+
+    if errors:
+        print(f"Пропущено записей: {len(errors)} из {len(raw_data)}")
+        print("\n".join(errors))
 
     return result
 
+
 ```
- Запись списка студентов в .json файл.
-Чтение и валидация списка студентов из .json файла 
+Исходные данные в students_input:
+``` python
+[
+  {
+    "fio": "Иванов Иван Иванович",
+    "birthdate": "2007-05-14",
+    "group": "БИВТ-26-6-1",
+    "gpa": 4.3
+  },
+  {
+    "fio": "Петрова Анна Сергеевна",
+    "birthdate": "2008-01-22",
+    "group": "БИВТ-26-6-2",
+    "gpa": 5
+    
+  },
+  {
+    "fio": "Сидоров Алексей Дмитриевич",
+    "birthdate": "2006-11-03",
+    "group": "БИВТ-26-6-1",
+    "gpa": 3.75
+  },
+
+    {
+    "fio": "Магда Яна Дмитриевна",
+    "birthdate": "2009-12-03",
+    "group": "БИВТ-26-6-4",
+    "gpa": 4.9
+      }
+]
+``` 
+Исходные данные в students_bad (битые данные):
+
+``` python
+[
+  {
+    "fio": "Иванов Иван Иванович",
+    "birthdate": "2003-02-30",
+    "group": "БИВТ-26-6-1",
+    "gpa": 4.3
+  },
+  {
+    "fio": "Петрова Анна Сергеевна",
+    "birthdate": "2008-01-22",
+    "gpa": 5
+    
+  },
+  {
+    "fio": "Сидоров Алексей Дмитриевич",
+    "birthdate": "2006-11-03",
+    "group": "БИВТ-26-6-1",
+    "gpa": 6.3
+
+  },
+
+    {
+    "fio": "Магда Яна Дмитриевна",
+    "birthdate": "2009-12-03",
+    "group": "БИВТ-26-6-4",
+    "gpa": 4.9
+  }
+]
+``` 
+Вывод в терменале:
+
+![](../../images/lab08/a1.png)
+
+Результат в students_output.json:
+
+![](../../images/lab08/a2.png)
