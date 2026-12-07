@@ -226,6 +226,9 @@ if __name__ == "__main__":
 
 ```
 # add
+```
+python -m src.lab09.cli_students add --fio "Смирнов Денис Петрович" --birthdate "2007-03-12" --group "БИВТ-26-6-1" --gpa 4.5 
+```
 
 ![](../../images/lab09/add.png)
 ![](../../images/lab09/дп.png)
